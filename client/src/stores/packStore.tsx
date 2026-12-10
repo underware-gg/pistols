@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { BigNumberish, CairoCustomEnum } from 'starknet'
-import { useAccount } from '@starknet-react/core'
+import { useAccount } from '@underware/pistols-sdk/dojo'
 import { createDojoStore } from '@dojoengine/sdk/react'
 import { parseEnumVariant } from '@underware/pistols-sdk/starknet'
 import { useEntitiesModel, useSdkEntitiesGet, useStoreModelsByKeys } from '@underware/pistols-sdk/dojo'

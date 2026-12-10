@@ -1,6 +1,7 @@
+import type { JSX } from 'react'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import * as TWEEN from '@tweenjs/tween.js'
-import { useAccount } from '@starknet-react/core'
+import { useAccount } from '@underware/pistols-sdk/dojo'
 import { useQueryParams } from '/src/stores/queryParamsStore'
 import { usePistolsContext, usePistolsScene } from '/src/hooks/PistolsContext'
 import { useGameEvent } from '/src/hooks/useGameEvent'

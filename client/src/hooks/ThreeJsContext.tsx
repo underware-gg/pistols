@@ -1,3 +1,4 @@
+import type { JSX } from 'react'
 import React, { ReactNode, createContext, useReducer, useContext, useMemo } from 'react'
 import * as game from '/src/three/game'
 

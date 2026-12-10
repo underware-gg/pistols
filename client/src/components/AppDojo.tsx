@@ -1,5 +1,6 @@
-import React, { ReactNode, useEffect, useMemo } from 'react'
-import { useAccount, useConnect, useDisconnect } from '@starknet-react/core'
+import React, { ReactNode, useEffect, useMemo, useRef } from 'react'
+import { useConnect } from '@starknet-start/react'
+import { useAccount, useDisconnect, useDojoSetup, getWalletId } from '@underware/pistols-sdk/dojo'
 import { NetworkId, getNetworkConfig } from '@underware/pistols-sdk/pistols/config'
 import { makeDojoAppConfig, makePistolsControllerConnector } from '@underware/pistols-sdk/pistols/dojo'
 import { useEffectOnce } from '@underware/pistols-sdk/utils/hooks'
@@ -45,23 +46,30 @@ export default function AppDojo({
 
 function AutoConnect() {
   const { connect, connectors } = useConnect()
-  useEffectOnce(() => {
-    // console.log('AutoConnect>>>>>', connectors[0]?.id)
-    connect({ connector: connectors[0] })
-  }, [])
+  const { isConnected } = useAccount()
+  const { selectedNetworkConfig } = useDojoSetup()
+  // wallets are discovered after mount: connect once the first supported one shows up
+  const requested = useRef(false)
+  useEffect(() => {
+    if (requested.current || isConnected) return
+    const connector = connectors.find(c => selectedNetworkConfig.connectorIds.includes(getWalletId(c)))
+    if (connector) {
+      requested.current = true
+      connect({ connector })
+    }
+  }, [connectors, isConnected, selectedNetworkConfig])
   return <></>
 }
 
 function AutoDisconnect() {
   const { isConnected, connector } = useAccount()
-  const { connectors } = useConnect()
+  const { selectedNetworkConfig } = useDojoSetup()
   const { disconnect } = useDisconnect()
   useEffect(() => {
-    // disconnect if not connected to a supported connector
-    if (isConnected && connector && !connectors.some(c => c.id === connector?.id)) {
-      // console.log('AutoDisconnect>>>>>', isConnected, connector?.id, connectors)
+    // disconnect if not connected to a wallet supported on this network
+    if (isConnected && connector && !selectedNetworkConfig.connectorIds.includes(getWalletId(connector))) {
       disconnect()
     }
-  }, [isConnected, connector, connectors])
+  }, [isConnected, connector, selectedNetworkConfig])
   return <></>
 }

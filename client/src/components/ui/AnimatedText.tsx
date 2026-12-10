@@ -1,3 +1,4 @@
+import type { JSX } from 'react'
 import React, { useEffect, useRef, useState, forwardRef, useImperativeHandle } from 'react';
 
 interface AnimatedTextProps {

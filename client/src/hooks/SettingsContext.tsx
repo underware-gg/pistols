@@ -1,3 +1,4 @@
+import type { JSX } from 'react'
 import React, { ReactNode, createContext, useReducer, useContext, useState, useCallback, useMemo } from 'react'
 import { useCookies } from 'react-cookie'
 import { BigNumberish } from 'starknet'

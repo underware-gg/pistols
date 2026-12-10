@@ -4,7 +4,7 @@ import { useApiSlotServiceStatus } from '@underware/pistols-sdk/api'
 import { useToriiBlockHead, useToriiTransactionCount } from '/src/queries/useToriiStatusQueries'
 import { EntityStoreSync } from '/src/stores/sync/EntityStoreSync'
 import { PlayerNameSync } from '/src/stores/sync/PlayerNameSync'
-import { useBlockNumber } from '@starknet-react/core'
+import { useBlockNumber } from '@starknet-start/react'
 import { useDojoSetup } from '@underware/pistols-sdk/dojo'
 import { NetworkId } from '@underware/pistols-sdk/pistols/config'
 import AppDojo from '/src/components/AppDojo'
@@ -29,6 +29,7 @@ export default function StatusPage() {
 }
 
 function Status() {
+  const { selectedNetworkConfig } = useDojoSetup()
   const { data: blockNumber, isLoading: isBlockNumberLoading, isError: isBlockNumberError, error: blockNumberError } = useBlockNumber({
     refetchInterval: 1000,
   })
@@ -49,9 +50,11 @@ function Status() {
           </Row>
         </Header>
         <Body className='Smaller'>
-          <ToriiStatusRow slotName='pistols-mainnet' blockNumber={blockNumber} />
-          <ToriiStatusRow slotName='pistols-mainnet-2' blockNumber={blockNumber} />
-          <ToriiStatusRow slotName='pistols-sepolia' blockNumber={blockNumber} />
+          {/* Cartridge slot instances are deprecated: the current network's Torii (TORII_URL) */}
+          <ToriiStatusRow toriiUrl={selectedNetworkConfig.toriiUrl} blockNumber={blockNumber} />
+          {/* <ToriiStatusRow slotName='pistols-mainnet' blockNumber={blockNumber} /> */}
+          {/* <ToriiStatusRow slotName='pistols-mainnet-2' blockNumber={blockNumber} /> */}
+          {/* <ToriiStatusRow slotName='pistols-sepolia' blockNumber={blockNumber} /> */}
         </Body>
       </Table>
     </>
@@ -60,20 +63,20 @@ function Status() {
 
 
 function ToriiStatusRow({
-  slotName,
+  toriiUrl,
   blockNumber,
 }: {
-  slotName: string
+  toriiUrl: string
   blockNumber: number
 }) {
-  const toriiUrl = useMemo(() => (`https://api.cartridge.gg/x/${slotName}/torii`), [slotName])
+  // const toriiUrl = useMemo(() => (`https://api.cartridge.gg/x/${slotName}/torii`), [slotName])
+  const slotName = useMemo(() => {
+    try { return new URL(toriiUrl).host } catch { return toriiUrl }
+  }, [toriiUrl])
 
   const { selectedNetworkConfig } = useDojoSetup()
-  const isCurrentTorii = (selectedNetworkConfig.slotName === slotName)
-  const isCurrentNetwork = (
-    (selectedNetworkConfig.networkId === NetworkId.MAINNET && slotName.includes('mainnet')) ||
-    (selectedNetworkConfig.networkId === NetworkId.SEPOLIA && slotName.includes('sepolia'))
-  )
+  const isCurrentTorii = (selectedNetworkConfig.toriiUrl === toriiUrl)
+  const isCurrentNetwork = true
 
   const { status, isLoading, isError } = useApiSlotServiceStatus(toriiUrl)
   const isOnline = (status?.success ?? false);

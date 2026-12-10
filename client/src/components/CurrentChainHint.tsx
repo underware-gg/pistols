@@ -1,11 +1,11 @@
 import React from 'react'
-import { useAccount } from '@starknet-react/core'
-import { useDojoSetup } from '@underware/pistols-sdk/dojo'
+import { useAccount } from '@underware/pistols-sdk/dojo'
+import { useDojoSetup, getWalletId } from '@underware/pistols-sdk/dojo'
 import { useConfig } from '/src/stores/configStore'
 import { PACKAGE_VERSION } from '/src/utils/constants'
 
 export default function CurrentChainHint() {
-  const { connector } = useAccount()
+  const { connector, isConnected } = useAccount()
   const { currentSeasonId } = useConfig()
   const { selectedNetworkConfig } = useDojoSetup()
   return (
@@ -15,10 +15,15 @@ export default function CurrentChainHint() {
         <br />
         {selectedNetworkConfig.networkId}
         {'/'}
-        {selectedNetworkConfig.slotName}
+        {/* {selectedNetworkConfig.slotName} */}
+        {_urlHost(selectedNetworkConfig.toriiUrl)}
         {'/'}
-        {connector?.id ?? 'disconnected'}
+        {getWalletId(connector) ?? (isConnected ? 'predeployed' : 'disconnected')}
       </div>
     </>
   )
+}
+
+const _urlHost = (url: string): string => {
+  try { return new URL(url).host } catch { return url }
 }

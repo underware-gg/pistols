@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Modal, Button, Image } from 'semantic-ui-react'
-import { useConnect, Connector, useAccount } from '@starknet-react/core'
-import { useChainSwitchCallbacks, useDojoSetup, useIsConnectedToSelectedNetwork } from '@underware/pistols-sdk/dojo'
+import { useConnect } from '@starknet-start/react'
+import { useAccount } from '@underware/pistols-sdk/dojo'
+import type { WalletWithStarknetFeatures as Connector } from '@starknet-io/get-starknet-wallet-standard/features'
+import { useChainSwitchCallbacks, useDojoSetup, useIsConnectedToSelectedNetwork, getWalletId } from '@underware/pistols-sdk/dojo'
 import { getConnectorIcon } from '@underware/pistols-sdk/pistols/dojo'
 import { useMounted } from '@underware/pistols-sdk/utils/hooks'
 import { Opener } from '/src/hooks/useOpener'
@@ -55,10 +57,12 @@ function ConnectButtons({
   const { isConnecting } = useAccount()
 
   let connectorsButtons = useMemo(() => connectors.reduce((acc, connector: Connector) => {
-    if (selectedNetworkConfig.connectorIds.includes(connector.id)) {
+    // every discovered wallet is available; list only the ones supported on this network
+    const walletId = getWalletId(connector)
+    if (selectedNetworkConfig.connectorIds.includes(walletId)) {
       acc.push(
-        <Button key={connector.id} fluid size='huge'
-          disabled={!connector.available() || isConnecting}
+        <Button key={walletId} fluid size='huge'
+          disabled={isConnecting}
           onClick={() => connect({ connector })}
         >
           {connector.name}

@@ -1,3 +1,4 @@
+import type { JSX } from 'react'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useThreeJsContext } from '/src/hooks/ThreeJsContext'
 import { usePistolsContext, usePistolsScene, usePistolsSceneFromRoute, useSyncRouterParams } from '/src/hooks/PistolsContext'

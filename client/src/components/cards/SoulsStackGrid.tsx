@@ -90,7 +90,7 @@ const SoulsStackGrid: React.FC<SoulsStackGridProps> = ({
         >
           {hasCard ? (
             <DuelistCard
-              ref={el => stackedCardRefs.current[startIndex + idx] = el}
+              ref={el => { stackedCardRefs.current[startIndex + idx] = el }}
               duelistId={duelistId}
               isSmall={true}
               isLeft={true}

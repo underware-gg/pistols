@@ -7,7 +7,7 @@ import { ANIMATION_TIME_PER_LETTER, DELAY_BETWEEN_TEXTS, DELAY_BETWEEN_SPEECH, T
 import { AUDIO_ASSETS } from '/src/data/audioAssets'
 import { useConnectToSelectedNetwork, useDojoStatus, useDojoSystemCalls } from '@underware/pistols-sdk/dojo'
 import { useTutorialLevel, useTutorialPlayerId } from '/src/hooks/useTutorial'
-import { useAccount, useDisconnect } from '@starknet-react/core'
+import { useAccount, useDisconnect } from '@underware/pistols-sdk/dojo'
 import { useGameEvent } from '/src/hooks/useGameEvent'
 import AnimatedText, { AnimatedTextHandle } from '/src/components/ui/AnimatedText'
 import * as TWEEN from '@tweenjs/tween.js'

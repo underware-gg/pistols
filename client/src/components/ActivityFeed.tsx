@@ -1,3 +1,4 @@
+import type { JSX } from 'react'
 import React, { useEffect, useMemo } from 'react'
 import { useClientTimestamp } from '@underware/pistols-sdk/utils/hooks'
 import { useAllPlayersActivityFeed, ActivityState } from '/src/stores/eventsHistoricalStore'

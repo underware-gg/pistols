@@ -1,3 +1,4 @@
+import type { JSX } from 'react'
 import React, { ReactNode, createContext, useReducer, useContext } from 'react'
 import { AnimationState } from '/src/three/game'
 

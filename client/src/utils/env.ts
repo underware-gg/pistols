@@ -15,7 +15,7 @@ export const PUBLISH_ONLINE_STATUS = _env('VITE_PUBLISH_ONLINE_STATUS') === 'tru
 export const MAINTENANCE_MODE = _env('VITE_MAINTENANCE_MODE') === 'true';
 // dojo config overrides
 export const ASSETS_SERVER_URL = _env('VITE_ASSETS_SERVER_URL') || null;
-export const SLOT_NAME = _env('VITE_SLOT_NAME') || null;
+// export const SLOT_NAME = _env('VITE_SLOT_NAME') || null; // deprecated: Cartridge slots are no longer used, set VITE_TORII_URL
 export const RPC_URL = _env('VITE_RPC_URL') || null;
 export const TORII_URL = _env('VITE_TORII_URL') || null;
 export const TORII_GRAPHQL_URL = _env('VITE_TORII_GRAPHQL_URL') || null;

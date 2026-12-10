@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { useAccount } from '@starknet-react/core'
+import { useAccount } from '@underware/pistols-sdk/dojo'
 import { useLocation, useNavigate } from 'react-router'
 import { Container, Menu, MenuItem } from 'semantic-ui-react'
 import { TestPageMainMenu } from '/src/pages/tests/TestPageIndex'
@@ -79,10 +79,10 @@ export function InternalPageMenu() {
 }
 
 export function InternalPageWrapper({ children }: { children?: React.ReactNode }) {
-  const { address, connector, chainId } = useAccount()
+  const { address, connector, chainId, isConnected } = useAccount()
   const { isAdmin, isTeamMember } = usePlayer(address)
   const isAuthorized = useMemo(() => (
-    connector?.id === 'predeployed'
+    (isConnected && !connector) // Katana predeployed account
     || (chainId && chainId != stringToFelt(ChainId.SN_MAIN))
     || isAdmin || isTeamMember
     || bigintEquals(address, '0x0550212d3f13a373dfe9e3ef6aa41fba4124bde63fd7955393f879de19f3f47f') // mata

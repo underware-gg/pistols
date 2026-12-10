@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react'
-import { useAccount } from '@starknet-react/core'
+import { useAccount } from '@underware/pistols-sdk/dojo'
 import { useConnectedController } from '@underware/pistols-sdk/dojo'
 import { usePistolsScene } from '/src/hooks/PistolsContext'
 import { ProfilePic } from '/src/components/account/ProfilePic'
