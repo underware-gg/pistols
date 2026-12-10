@@ -1,30 +1,39 @@
-
 import { useCallback } from 'react'
-import { SwitchStarknetChainParameters, AddStarknetChainParameters } from '@starknet-io/get-starknet-core'
+import { useAddChain, useSwitchChain, type UseAddChainArgs, type UseSwitchChainArgs } from '@starknet-start/react'
 
-// TODO: use this...
-// import { useSwitchChain } from "@starknet-react/core";
+// wallet_switchStarknetChain / wallet_addStarknetChain, sent to the connected wallet
+// (was: window.starknet.request, the legacy injected object)
+
+export type SwitchStarknetChainParameters = UseSwitchChainArgs
+export type AddStarknetChainParameters = UseAddChainArgs
+
 export const useSwitchStarknetChain = (params: SwitchStarknetChainParameters) => {
-  const switch_starknet_chain = useCallback(() => {
+  const { switchChainAsync } = useSwitchChain({ params })
+  const switch_starknet_chain = useCallback(async (): Promise<boolean> => {
     console.log(`useSwitchStarknetChain()...`, params)
-    //@ts-ignore
-    return window?.starknet?.request({ type: 'wallet_switchStarknetChain', params }) ?? Promise.resolve(false)
-  }, [params])
+    try {
+      return Boolean(await switchChainAsync(params))
+    } catch (error) {
+      console.warn(`useSwitchStarknetChain() error:`, error)
+      return false
+    }
+  }, [params, switchChainAsync])
   return {
     switch_starknet_chain,
   }
 }
 
-// TODO: use this...
-// import { useAddChain } from "@starknet-react/core";
 export const useAddStarknetChain = (params: AddStarknetChainParameters) => {
-  // Call to add network to current connected wallet
-  // https://github.com/starknet-io/starknet.js/blob/develop/src/wallet/connect.ts
-  const add_starknet_chain = useCallback(() => {
+  const { addChainAsync } = useAddChain({ params })
+  const add_starknet_chain = useCallback(async (): Promise<boolean> => {
     console.log(`useAddStarknetChain()...`, params)
-    //@ts-ignore
-    return window?.starknet?.request({ type: 'wallet_addStarknetChain', params }) ?? Promise.resolve(false)
-  }, [params])
+    try {
+      return Boolean(await addChainAsync(params))
+    } catch (error) {
+      console.warn(`useAddStarknetChain() error:`, error)
+      return false
+    }
+  }, [params, addChainAsync])
   return {
     add_starknet_chain,
   }

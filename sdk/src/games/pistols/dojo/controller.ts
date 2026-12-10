@@ -1,4 +1,4 @@
-import { Connector } from '@starknet-react/core'
+import type { ControllerConnector } from '@cartridge/connector'
 import type { Tokens, Token } from '@cartridge/controller'
 import { getNetworkConfig, NetworkId } from 'src/games/pistols/config/networks'
 import { makeControllerConnector } from 'src/games/pistols/dojo/controller_connector'
@@ -15,7 +15,7 @@ import {
   // getTournamentTokenAddress,
 } from 'src/games/pistols/config/config'
 
-export const makePistolsControllerConnector = (networkId: NetworkId, env?: any): Connector => {
+export const makePistolsControllerConnector = (networkId: NetworkId, env?: any): ControllerConnector => {
   const tokens: Tokens = {
     erc20: [
       getLordsAddress(networkId) as Token,
@@ -46,7 +46,8 @@ export const makePistolsControllerConnector = (networkId: NetworkId, env?: any):
     NAMESPACE,
     networkConfig.chainId,
     networkConfig.rpcUrl,
-    networkConfig.slotName,
+    networkConfig.toriiUrl, // was: networkConfig.slotName
+
     policies,
     tokens,
   );

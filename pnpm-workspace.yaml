@@ -28,44 +28,64 @@ ignoredBuiltDependencies:
   # `postinstall` phones home for a version check
   - "@reown/appkit"
 
+# One starknet.js for the whole tree: @dojoengine/core and @dojoengine/sdk 2.0
+# pin exactly 10.0.2, and work with 10.8.0 (RPC spec 0.10.x needs >= 10.8.0).
+overrides:
+  starknet: 10.8.0
+
 catalog:
   #--------------------------------
   # dojo.js
   #
-  "@dojoengine/core": 1.8.0
-  "@dojoengine/sdk": 1.8.0
-  "@dojoengine/torii-client": 1.8.0
-  "@dojoengine/utils": 1.8.0
+  "@dojoengine/core": 2.0.0
+  "@dojoengine/sdk": 2.0.0
+  "@dojoengine/utils": 2.0.0
+  # 2.0 packages above depend on torii-client 1.8.2 (latest)
+  "@dojoengine/torii-client": 1.8.2
   # "@dojoengine/core": ../../dojo4js/packages/core
   # "@dojoengine/sdk": ../../dojo.js/packages/sdk
   # "@dojoengine/torii-client": ../../dojo.js/packages/torii-client
   # "@dojoengine/utils": ../../dojo.js/packages/utils
 
   #--------------------------------
-  # same as dojo.js
-  # https://github.com/dojoengine/dojo.js/blob/main/pnpm-workspace.yaml
+  # starknet
+  # same versions as ../pistols-solitaire
   #
-  "@starknet-react/core": ^5.0.1
-  "@starknet-react/chains": ^5.0.1
-  "@tanstack/react-query": ^5.62.16
-  "@starknet-io/get-starknet-core": 4.0.7
-  starknet: ^8.5.4
+  starknet: 10.8.0
+  # `@starknet-start/*` replaced `@starknet-react/*`: wallets are wallet-standard
+  # objects discovered through get-starknet, which stays on 5.0.0 because
+  # `@cartridge/connector` and `@dojoengine/sdk` pin it.
+  "@starknet-start/react": ^1.0.8
+  "@starknet-start/chains": ^1.0.7
+  "@starknet-start/providers": ^1.0.7
+  "@starknet-start/explorers": ^1.0.7
+  "@starknet-io/get-starknet-core": 5.0.0
+  "@starknet-io/get-starknet-modal": 5.0.0
+  "@starknet-io/get-starknet-wallet-standard": 5.0.0
+  "@tanstack/react-query": ^5.108.4
   immer: ^10.1.1
   zustand: ^4.5.6
-  "@types/react": ^18.3.1
-  "@types/react-dom": ^18.3.1
-  react: ^18.3.1
-  react-dom: ^18.3.1
-  
+
+  #--------------------------------
+  # react 19 (required by @starknet-start/react and @dojoengine/sdk 2.0)
+  #
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  "@types/react": ^19.3.3
+  "@types/react-dom": ^19.3.0
+
+  #--------------------------------
+  # cartridge
+  #
+  "@cartridge/connector": 0.14.2
+  "@cartridge/controller": 0.14.2
+  "@cartridge/presets": 0.5.4
+
   #--------------------------------
   # misc
   #
-  "@cartridge/connector": 0.10.7
-  "@cartridge/controller": 0.10.7
-  "@cartridge/presets": 0.5.4
   "@apollo/client": ^3.11.8
   "@types/node": "^22.10.2"
-  starknetid.js: ^5.0.0
   typescript: ^5.5.4
   tsup: ^8.3.5
   universal-cookie: "^8.0.1"

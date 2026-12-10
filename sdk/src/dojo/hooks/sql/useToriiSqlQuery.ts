@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import type { NoInfer, UseQueryOptions } from "@tanstack/react-query";
+// NoInfer: TypeScript built-in (react-query no longer exports it)
+import type { UseQueryOptions } from "@tanstack/react-query";
 import { useToriiSQLQuery } from "@dojoengine/sdk/sql";
 import { useDojoSetup } from 'src/dojo/contexts/DojoContext'
 import { poseidonString } from "src/starknet/starknet";

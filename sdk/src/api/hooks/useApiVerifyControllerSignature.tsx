@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BigNumberish } from 'starknet'
-import { useAccount } from '@starknet-react/core'
+import { useAccount } from 'src/dojo/hooks/useAccount'
 import { apiVerifyControllerSignature } from 'src/api/verify'
 import { isPositiveBigint } from 'src/utils/misc/types'
 import { feltToString } from 'src/starknet/starknet'

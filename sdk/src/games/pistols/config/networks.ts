@@ -1,7 +1,7 @@
 import {
   Chain, NativeCurrency,
   mainnet, sepolia,
-} from '@starknet-react/chains'
+} from '@starknet-start/chains'
 import {
   LOCAL_KATANA,
   LOCAL_TORII,
@@ -273,6 +273,8 @@ export const getNetworkConfig = (networkId: NetworkId, env?: DojoNetworkEnv): Do
   // get base config
   let result: DojoNetworkConfig = {
     ...NETWORKS[networkId],
+    // deep enough copy: rpcUrls are set below, never mutate the shared chain objects
+    chain: NETWORKS[networkId].chain ? _cloneChain(NETWORKS[networkId].chain) : undefined,
   }
   // set networkId
   result.networkId = networkId
@@ -328,6 +330,13 @@ export const getNetworkConfig = (networkId: NetworkId, env?: DojoNetworkEnv): Do
 
   return result
 }
+
+const _cloneChain = (chain: Chain): Chain => ({
+  ...chain,
+  rpcUrls: Object.fromEntries(
+    Object.entries(chain.rpcUrls).map(([key, urls]) => [key, { ...urls, http: [...urls.http] }]),
+  ) as unknown as Chain['rpcUrls'],
+})
 
 export const getChains = (): Chain[] => {
   return Object.keys(NETWORKS)

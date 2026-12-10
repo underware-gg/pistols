@@ -2,6 +2,7 @@ export * from '../dojo/contexts/Dojo'
 export * from '../dojo/contexts/DojoContext'
 export * from '../dojo/contexts/DojoStatus'
 export * from '../dojo/contexts/StarknetProvider'
+export * from '../dojo/hooks/useAccount'
 
 export * from '../dojo/hooks/useConnect'
 export * from '../dojo/hooks/useController'

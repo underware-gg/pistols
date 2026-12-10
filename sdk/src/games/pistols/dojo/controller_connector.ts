@@ -1,5 +1,4 @@
 import { InterfaceAbi } from 'starknet'
-import { Connector } from '@starknet-react/core'
 import { ControllerConnector } from '@cartridge/connector'
 import type { ControllerOptions, Tokens } from '@cartridge/controller'
 import type { SessionPolicies, ContractPolicies, SignMessagePolicy, Method } from '@cartridge/presets'
@@ -15,20 +14,22 @@ import { INTERFACE_DESCRIPTIONS } from 'src/games/pistols/generated/constants'
 
 
 //--------------------------------------
-// create a connector for starknet-react
+// create the Cartridge Controller connector
 //
-// should bever be called twice!
+// should never be called twice!
 // (create as global const)
+// Constructing it registers the Controller as a wallet-standard wallet,
+// which @starknet-start discovers like any other wallet (see StarknetProvider).
 //
 export const makeControllerConnector = (
   preset_name: string,
   namespace: string,
   chainId: string,
   rpcUrl: string,
-  slot: string,
+  toriiUrl: string,
   policies: SessionPolicies | undefined, // if undefined, use preset 
   tokens: Tokens,
-): Connector => {
+): ControllerConnector => {
   const options: ControllerOptions = {
     // ProviderOptions
     defaultChainId: bigintToHex(stringToFelt(chainId)),
@@ -38,15 +39,16 @@ export const makeControllerConnector = (
     // KeychainOptions
     namespace,
     policies,
-    slot,
+    // slot, // deprecated: slot instances are no longer used, pass our own Torii
+    toriiUrl,
     tokens,
   }
   if (typeof window !== 'undefined') console.log(`-------- ControllerOptions:`, options)//, serialize(options))
   
   // create connector
-  let connector: Connector | undefined
+  let connector: ControllerConnector | undefined
   try {
-    connector = new ControllerConnector(options) as never as Connector
+    connector = new ControllerConnector(options)
     assert(connector.id == supportedConnetorIds.CONTROLLER, `ControllerConnector id does not match [${connector.id}/${supportedConnetorIds.CONTROLLER}]`)
   } catch(e) {
     console.warn(`makeControllerConnector() ERROR:`, e)

@@ -26,7 +26,8 @@ export function createSystemCalls(
 
   // Transaction status checker - can be used by transaction store
   const checkTransactionStatus = async (signer: AccountInterface, hash: string, calls?: DojoCalls, key?: string, shouldEmit: boolean = true): Promise<boolean> => {
-    const receipt = await signer.waitForTransaction(hash, {
+    // starknet 10: Account no longer extends Provider; read receipts from our own RPC
+    const receipt = await provider.provider.waitForTransaction(hash, {
       retryInterval: 200,
       successStates: ["PRE_CONFIRMED", "ACCEPTED_ON_L2", "ACCEPTED_ON_L1"],
     })

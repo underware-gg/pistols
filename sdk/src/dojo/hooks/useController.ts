@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { BigNumberish, CallData, shortString } from 'starknet'
-import { useAccount } from '@starknet-react/core'
+import { useAccount } from 'src/dojo/hooks/useAccount'
+import { getWalletId } from 'src/dojo/contexts/StarknetProvider'
 import { ControllerConnector } from '@cartridge/connector'
 import { ProfileContextTypeVariant } from '@cartridge/controller'
 import { useContractClassHash } from 'src/utils/hooks/useContractClassHash'
@@ -38,12 +39,13 @@ export const CONTROLLER_CLASS_HASH = '0x05f0f2ae9301e0468ca3f9218dadd43a448a71ac
 //
 export const useConnectedController = () => {
   const { isConnected, connector } = useAccount()
+  const { dojoAppConfig } = useDojoSetup()
 
-  // connector
-  const connectorId = useMemo(() => (connector?.id), [connector])
+  // connected wallet: the Controller registers itself as the wallet-standard wallet 'controller'
+  const connectorId = useMemo(() => getWalletId(connector), [connector])
   const controllerConnector = useMemo<ControllerConnector>(() => (
-    connectorId == supportedConnetorIds.CONTROLLER ? connector as unknown as ControllerConnector : undefined
-  ), [connector, connectorId])
+    connectorId == supportedConnetorIds.CONTROLLER ? dojoAppConfig?.controllerConnector : undefined
+  ), [connectorId, dojoAppConfig])
 
   // username
   const [username, setUsername] = useState<string>(undefined)
@@ -112,7 +114,8 @@ export const useVerifyControllerSignature = (messageHash: BigNumberish, signatur
       setIsLoading(true);
       try {
         console.log(`useVerifyControllerSignature() chainId:`, feltToString(chainId), address);
-        const res = await account.callContract(
+        // starknet 10: provider methods live on account.provider
+        const res = await account.provider.callContract(
           {
             contractAddress: address,
             entrypoint: "is_valid_signature",
@@ -121,7 +124,7 @@ export const useVerifyControllerSignature = (messageHash: BigNumberish, signatur
               signature: signature.map(s => bigintToHex(s)),
             }),
           },
-          "pending",
+          "latest",
         );
         if (_mounted) {
           setIsLoading(false);

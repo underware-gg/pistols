@@ -1,6 +1,6 @@
 import React, { ReactNode, useEffect, useMemo } from 'react'
 import { StarknetDomain, TypedData } from 'starknet'
-import { Connector } from '@starknet-react/core'
+import type { ControllerConnector } from '@cartridge/connector'
 import { Method } from '@cartridge/controller'
 import { NetworkId } from 'src/games/pistols/config/networks'
 import { StarknetProvider, useStarknetContext } from 'src/dojo/contexts/StarknetProvider'
@@ -36,7 +36,7 @@ export interface DojoAppConfig {
   manifest: DojoManifest,
   mainContractName: string
   starknetDomain: StarknetDomain
-  controllerConnector: Connector
+  controllerConnector: ControllerConnector | undefined
 }
 
 export function Dojo({

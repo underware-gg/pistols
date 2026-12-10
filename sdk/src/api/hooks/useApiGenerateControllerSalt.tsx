@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BigNumberish, StarknetDomain } from 'starknet'
-import { useAccount } from '@starknet-react/core'
+import { useAccount } from 'src/dojo/hooks/useAccount'
 import { apiGenerateControllerSalt } from 'src/api/salt'
 import { isPositiveBigint } from 'src/utils/misc/types'
 

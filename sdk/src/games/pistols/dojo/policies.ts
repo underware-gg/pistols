@@ -14,7 +14,7 @@ import {
   make_typed_data_GeneralPurposeMessage,
   make_typed_data_PlayerOnline,
 } from './signed_messages'
-import { Connector } from '@starknet-react/core'
+import type { ControllerConnector } from '@cartridge/connector'
 
 
 //----------------------------------------
@@ -188,7 +188,7 @@ export const makePistolsPolicies = (networkId: NetworkId, mock: boolean, admin: 
 };
 
 
-export const makeDojoAppConfig = (networkId: NetworkId, controllerConnector: Connector | undefined): DojoAppConfig => {
+export const makeDojoAppConfig = (networkId: NetworkId, controllerConnector: ControllerConnector | undefined): DojoAppConfig => {
   return {
     selectedNetworkId: networkId,
     namespace: NAMESPACE,

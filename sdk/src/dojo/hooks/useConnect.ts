@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Connector, useAccount, useConnect, useNetwork } from '@starknet-react/core'
-import { SwitchStarknetChainParameters, AddStarknetChainParameters } from '@starknet-io/get-starknet-core'
-import { useAddStarknetChain, useSwitchStarknetChain } from 'src/utils/hooks/useWalletRequest'
+import { useConnect, useNetwork } from '@starknet-start/react'
+import type { WalletWithStarknetFeatures } from '@starknet-io/get-starknet-wallet-standard/features'
+import { useAccount } from 'src/dojo/hooks/useAccount'
+import { getWalletId } from 'src/dojo/contexts/StarknetProvider'
+import { useSwitchStarknetChain, type SwitchStarknetChainParameters } from 'src/utils/hooks/useWalletRequest'
 import { useDojoSetup } from 'src/dojo/contexts/DojoContext'
 import { feltToString } from 'src/starknet/starknet'
 
@@ -22,12 +24,12 @@ export const useConnectToSelectedNetwork = (onConnect?: () => void) => {
     if (isConnected) {
       onConnect?.()
     } else if (!isConnecting) {
-      // get 1st supported connector on this chain
+      // get 1st supported wallet on this chain
       const connector = selectedNetworkConfig.connectorIds.reduce((acc, id) => {
-        return acc ?? connectors.find((connector) => (connector.id == id))
-      }, undefined as Connector)
+        return acc ?? connectors.find((connector) => (getWalletId(connector) == id))
+      }, undefined as WalletWithStarknetFeatures)
       if (connector) {
-        console.log(`>> Connecting with [${connector.id}]...`)
+        console.log(`>> Connecting with [${getWalletId(connector)}]...`)
         setRequestedConnect(true)
         connect({ connector })
       } else {
