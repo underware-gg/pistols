@@ -21,7 +21,7 @@ The TS workspace is `sdk`, `client`, `verifier` (see `pnpm-workspace.yaml`). The
 
 ## Toolchain
 
-Versions are pinned in `.tool-versions` (managed via `asdf`): `scarb 2.13.1`, `sozo 1.8.7`, `katana 1.7.1`, `torii 1.8.16`, `starkli 0.4.2`. Node `>=22`, `pnpm@10.20.0`, and `turbo` (global). See README.md for full environment setup.
+Versions are pinned in `.tool-versions` (managed via `asdf`): `scarb 2.13.1`, `sozo 1.8.7`, `katana 1.7.1`, `torii 1.8.16`, `starkli 0.4.2`. Node `>=22`, `pnpm@10.20.0`, and `turbo` (global). `pnpm-workspace.yaml` sets `minimumReleaseAge` (7 days): pnpm refuses package versions published less than 7 days ago. See README.md for full environment setup.
 
 ## Common commands
 
@@ -84,7 +84,11 @@ So **Cairo is the source of truth**: game constants and bindings flow into the S
 
 ## Profiles & networks
 
-Dojo profiles `dev` / `sepolia` / `mainnet` are declared in root `Scarb.toml` and configured in `dojo_<profile>.toml` (world address, RPC, account). Starknet deployments read account/key from `dojo/.env.sepolia` / `.env.mainnet` (`source` before migrating; `source .env.clear` to reset). The client selects a network via `VITE_NETWORK_ID` (`KATANA_LOCAL` / `SEPOLIA` / `MAINNET`) in `client/.env` — see README.md for the full env var list. Network definitions: `sdk/src/dojo/setup/networks.ts`.
+Dojo profiles `dev` / `sepolia` / `mainnet` are declared in root `Scarb.toml` and configured in `dojo_<profile>.toml` (world address, RPC, account). Starknet deployments read account/key from `dojo/.env.sepolia` / `.env.mainnet` (`source` before migrating; `source .env.clear` to reset). The client selects a network via `VITE_NETWORK_ID` (`KATANA_LOCAL` / `SEPOLIA` / `MAINNET`) in `client/.env` — see `client/.env.example` and README.md. Network definitions: `sdk/src/games/pistols/config/networks.ts`. Its RPC and Torii URLs are public, illustrative defaults: real deployments set `RPC_URL` / `TORII_URL` in env (`VITE_` in the client), and Torii's `/sql` and `/graphql` are derived from `TORII_URL`. Our own RPC lives only in env, never in code. Cartridge slot instances (`slotName`, `SLOT_NAME`) are deprecated and commented out; the Controller gets `toriiUrl` instead.
+
+## Wallets (`@starknet-start`)
+
+Wallet connection uses `@starknet-start/*` (not `@starknet-react`): wallets are wallet-standard objects discovered by get-starknet; constructing the Cartridge `ControllerConnector` registers the Controller as the wallet `controller` (`getWalletId()`). `@starknet-start`'s `useAccount()` has no `account`, so **always import `useAccount` / `useDisconnect` from the SDK** (`@underware/pistols-sdk/dojo`): `StarknetProvider` builds one `WalletAccountV5` per connection and the SDK hook returns it as `account` for Dojo `execute`. The provider also reconnects silently to the last wallet. On Katana local the predeployed account is always connected. `sdk/src/games/pistols/config/compat.test.ts` pins typed-message hashes, server salts and move hashes: a failure there breaks reveals for players, never update those values casually.
 
 ## Documentation (`/docs`)
 
