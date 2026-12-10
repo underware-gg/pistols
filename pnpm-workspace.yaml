@@ -4,6 +4,30 @@ packages:
   # - "dreams"
   - "verifier"
 
+# Supply-chain protection: never install a package version published less than
+# 7 days ago (value in minutes). Explicitly set, so pnpm enforces it strictly:
+# resolution fails rather than installing a newer version.
+minimumReleaseAge: 10080
+
+# Install scripts. pnpm 10 skips every script not listed in onlyBuiltDependencies;
+# these are skipped on purpose (listing them silences the warning). All of them
+# ship prebuilt platform binaries or have pure-JS fallbacks, so nothing needs them.
+ignoredBuiltDependencies:
+  # `install.js` only rewrites its CLI shim over the prebuilt @esbuild/* binary
+  - esbuild
+  # tsup's optional SWC: the prebuilt @swc/core-* platform package is used
+  - "@swc/core"
+  # sass's optional native file watcher, falls back to polling
+  - "@parcel/watcher"
+  # optional native accelerator for cbor-x (Torii client), falls back to JS
+  - cbor-extract
+  # `postinstall` only warns when a dependent uses a different version scheme
+  - protobufjs
+  # `postinstall` prints a donation banner
+  - es5-ext
+  # `postinstall` phones home for a version check
+  - "@reown/appkit"
+
 catalog:
   #--------------------------------
   # dojo.js
