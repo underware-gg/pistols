@@ -61,7 +61,7 @@ export type PredeployedAccount = {
 
 export const supportedConnetorIds = {
   CONTROLLER: 'controller',   // same as ControllerConnector.id
-  PREDEPLOYED: 'predeployed', // same as PREDEPLOYED_ID
+  PREDEPLOYED: 'predeployed', // Katana local: predeployed account, always connected
   // ARGENT: argent().id,
   // BRAAVOS: braavos().id,
 }
@@ -78,7 +78,8 @@ export type DojoNetworkConfig = {
   name: string
   clientUrl: string
   assetsServerUrl: string
-  slotName: string,
+  // slot instances are deprecated: Torii and RPC URLs come from the config below or env
+  // slotName: string,
   rpcUrl: string
   toriiUrl: string
   graphqlUrl: string
@@ -108,12 +109,10 @@ const localKatanaConfig: DojoNetworkConfig = {
   clientUrl: 'https://localhost:5173',
   assetsServerUrl: 'https://assets.underware.gg',
   rpcUrl: LOCAL_KATANA,
-  slotName: undefined,
-  // toriiUrl: LOCAL_TORII,
-  // toriiUrl: 'http://127.0.0.1:8080',
+  // slotName: undefined,
   toriiUrl: 'http://127.0.0.1:8080',
-  graphqlUrl: 'http://127.0.0.1:8080/graphql',
-  sqlUrl: 'http://127.0.0.1:8080/sql',
+  graphqlUrl: undefined, // derived from toriiUrl
+  sqlUrl: undefined,     // derived from toriiUrl
   etherAddress: KATANA_ETH_CONTRACT_ADDRESS,
   lordsFaucet: true,
   lordsAddress: undefined,
@@ -205,12 +204,12 @@ const snSepoliaConfig: DojoNetworkConfig = {
   clientUrl: 'https://testnet.pistols.gg',
   assetsServerUrl: 'https://assets.underware.gg',
   // assetsServerUrl: 'https://assets-server-testnet.vercel.app',
-  slotName: undefined,
-  rpcUrl: 'https://api.cartridge.gg/x/starknet/sepolia/rpc/v0_9',
-  toriiUrl: 'https://pistols-solitaire-sepolia.up.railway.app',
-  // toriiUrl: 'http://127.0.0.1:8080',
-  graphqlUrl: 'https://pistols-solitaire-sepolia.up.railway.app/sql',
-  sqlUrl: 'https://pistols-solitaire-sepolia.up.railway.app/graphql',
+  // slotName: 'pistols-sepolia',
+  // Public defaults, for illustration: deployments set RPC_URL and TORII_URL in env
+  rpcUrl: 'https://api.cartridge.gg/x/starknet/sepolia/rpc/v0_10',
+  toriiUrl: 'https://api.cartridge.gg/x/pistols-sepolia/torii',
+  graphqlUrl: undefined, // derived from toriiUrl
+  sqlUrl: undefined,     // derived from toriiUrl
   etherAddress: sepolia.nativeCurrency.address,
   lordsFaucet: true,
   // lordsFaucet: 'https://sepolia.voyager.online/contract/0x044e6bcc627e6201ce09f781d1aae44ea4c21c2fdef299e34fce55bef2d02210#writeContract',
@@ -231,11 +230,12 @@ const snMainnetConfig: DojoNetworkConfig = {
   name: 'Mainnet',
   clientUrl: 'https://play.pistols.gg',
   assetsServerUrl: 'https://assets.underware.gg',
-  slotName: undefined,
-  rpcUrl: 'https://api.cartridge.gg/x/starknet/mainnet/rpc/v0_9',
-  toriiUrl: 'https://pistols-solitaire-mainnet.up.railway.app',
-  graphqlUrl: 'https://pistols-solitaire-mainnet.up.railway.app/sql',
-  sqlUrl: 'https://pistols-solitaire-mainnet.up.railway.app/graphql',
+  // slotName: 'pistols-mainnet-2',
+  // Public defaults, for illustration: deployments set RPC_URL and TORII_URL in env
+  rpcUrl: 'https://api.cartridge.gg/x/starknet/mainnet/rpc/v0_10',
+  toriiUrl: 'https://api.cartridge.gg/x/pistols-mainnet-2/torii',
+  graphqlUrl: undefined, // derived from toriiUrl
+  sqlUrl: undefined,     // derived from toriiUrl
   etherAddress: mainnet.nativeCurrency.address,
   lordsFaucet: 'https://app.ekubo.org/?inputCurrency=ETH&outputCurrency=LORDS',
   lordsAddress: '0x124aeb495b947201f5fac96fd1138e326ad86195b98df6dec9009158a533b49',
@@ -262,7 +262,7 @@ const NETWORKS: Record<NetworkId, DojoNetworkConfig> = {
 export interface DojoNetworkEnv {
   CLIENT_URL?: string,
   ASSETS_SERVER_URL?: string,
-  SLOT_NAME?: string,
+  // SLOT_NAME?: string, // deprecated: use TORII_URL
   RPC_URL?: string,
   TORII_URL?: string,
   TORII_GRAPHQL_URL?: string,
@@ -282,23 +282,18 @@ export const getNetworkConfig = (networkId: NetworkId, env?: DojoNetworkEnv): Do
   // resolve urls with ENV
   result.clientUrl = (env?.CLIENT_URL || result.clientUrl || '/');
   result.assetsServerUrl = (env?.ASSETS_SERVER_URL || result.assetsServerUrl || 'https://assets.underware.gg');
-  result.slotName = (env?.SLOT_NAME || result.slotName);
+  // result.slotName = (env?.SLOT_NAME || result.slotName);
   result.rpcUrl = (env?.RPC_URL || result.rpcUrl);
-  result.toriiUrl = (env?.TORII_URL || result.toriiUrl || `https://api.cartridge.gg/x/${result.slotName}/torii`);
-  result.graphqlUrl = (env?.TORII_GRAPHQL_URL || result.graphqlUrl || `https://api.cartridge.gg/x/${result.slotName}/torii/graphql`);
-  result.sqlUrl = (env?.TORII_SQL_URL || result.sqlUrl || `https://api.cartridge.gg/x/${result.slotName}/torii/sql`);
+  result.toriiUrl = _trimSlash(env?.TORII_URL || result.toriiUrl);
+  // graphql and sql endpoints follow toriiUrl, unless set explicitly
+  result.graphqlUrl = (env?.TORII_GRAPHQL_URL || result.graphqlUrl || (result.toriiUrl ? `${result.toriiUrl}/graphql` : undefined));
+  result.sqlUrl = (env?.TORII_SQL_URL || result.sqlUrl || (result.toriiUrl ? `${result.toriiUrl}/sql` : undefined));
 
   if (!result.rpcUrl) {
     throw new Error(`Network [${networkId}] and .env missing: RPC_URL`);
   }
-  if (!result.slotName && !result.toriiUrl) {
-    throw new Error(`Network [${networkId}] and .env missing: SLOT_NAME or TORII_URL`);
-  }
-  if (!result.slotName && !result.graphqlUrl) {
-    throw new Error(`Network [${networkId}] and .env missing: SLOT_NAME or TORII_GRAPHQL_URL`);
-  }
-  if (!result.slotName && !result.sqlUrl) {
-    throw new Error(`Network [${networkId}] and .env missing: SLOT_NAME or TORII_SQL_URL`);
+  if (!result.toriiUrl) {
+    throw new Error(`Network [${networkId}] and .env missing: TORII_URL`);
   }
 
   // derive starknet Chain (Katana)
@@ -322,7 +317,7 @@ export const getNetworkConfig = (networkId: NetworkId, env?: DojoNetworkEnv): Do
     } as Chain
   }
 
-  // use Cartridge RPCs
+  // use the resolved RPC
   if (result.rpcUrl) {
     result.chain.rpcUrls.default.http = [result.rpcUrl]
     result.chain.rpcUrls.public.http = [result.rpcUrl]
@@ -330,6 +325,8 @@ export const getNetworkConfig = (networkId: NetworkId, env?: DojoNetworkEnv): Do
 
   return result
 }
+
+const _trimSlash = (url: string | undefined): string | undefined => (url ? url.replace(/\/+$/, '') : url)
 
 const _cloneChain = (chain: Chain): Chain => ({
   ...chain,
