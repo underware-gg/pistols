@@ -73,9 +73,10 @@ web_modules/
 .yarn-integrity
 
 # dotenv environment variable files
-!.env.clear
 .env
 .env.*
+!.env.example
+!.env.clear
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache

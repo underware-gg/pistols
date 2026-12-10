@@ -236,7 +236,7 @@ cd client
 pnpm i
 ```
 
-Configure default [NetworkId](/sdk/src/dojo/setup/networks.ts) in your `.env` file.
+Configure default [NetworkId](/sdk/src/games/pistols/config/networks.ts) in your `.env` file (see [`client/.env.example`](/client/.env.example)).
 Minimal configuration:
 
 ```sh
@@ -261,12 +261,14 @@ VITE_PUBLISH_ONLINE_STATUS=true
 VITE_CLIENT_URL=https://play.pistols.gg
 VITE_ASSETS_SERVER_URL=https://assets.underware.gg
 
-# optional/alternative dojo urls
-VITE_SLOT_NAME=pistols-mainnet-2
-# VITE_RPC_URL=https://api.cartridge.gg/x/starknet/mainnet/rpc/v0_9
-# VITE_TORII_URL=https://api.cartridge.gg/x/pistols-mainnet-2/torii
-# VITE_TORII_GRAPHQL_URL=https://api.cartridge.gg/x/pistols-mainnet-2/torii/graphql
-# VITE_TORII_SQL_URL=https://api.cartridge.gg/x/pistols-mainnet-2/torii/sql
+# RPC and Torii (set these in deployments; code defaults are illustrative)
+VITE_RPC_URL=<YOUR_RPC_URL>
+VITE_TORII_URL=<YOUR_TORII_URL>
+# optional, derived from VITE_TORII_URL (/sql, /graphql) unless set
+# VITE_TORII_SQL_URL=
+# VITE_TORII_GRAPHQL_URL=
+# deprecated: Cartridge slot instances are no longer used
+# VITE_SLOT_NAME=
 
 # Socials config
 VITE_DISCORD_CLIENT_ID=<OAUTH2_CLIENT_ID>
