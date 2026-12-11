@@ -16,7 +16,7 @@
     "devs": "tsup --watch --onSuccess=\"pnpm run postbuild\"",
     "test": "vitest run",
     "test:watch": "vitest",
-    "publish": "npm publish --access public"
+    "release": "pnpm build && pnpm publish --access public"
   },
   "bin": {
     "cache-players": "dist/bin/cachePlayers.mjs",

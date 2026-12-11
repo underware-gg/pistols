@@ -25,6 +25,8 @@ Versions are pinned in `.tool-versions` (managed via `asdf`): `scarb 2.13.1`, `s
 
 ## Common commands
 
+Publishing the SDK: `cd sdk && pnpm release` (builds, then `pnpm publish`, which resolves `catalog:` versions). Never `npm publish`: it ships literal `catalog:` peer versions. Never name a script `publish`/`prepublish`/`postpublish`: they are npm lifecycle hooks that run automatically around `pnpm publish`.
+
 ### TypeScript (run from repo root)
 ```sh
 pnpm install              # install all workspace deps
